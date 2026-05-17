@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Credit-Wise · Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --teal:#1a8c8c; --teal2:#12a0a0;
+  --amber:#d97015; --red:#c94040; --green:#1fa362;
+  --navy:#0f1f3d; --bg:#f2f5fb; --card:#fff;
+  --border:#dde4ef; --text:#1a2d4a; --dim:#5a7290;
+}
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); display:flex; min-height:100vh; overflow:hidden; }
+
+/* SIDEBAR */
+.sb { width:210px; min-height:100vh; background:#0f1f3d; display:flex; flex-direction:column; flex-shrink:0; }
+.sb-logo { padding:20px 18px 16px; border-bottom:1px solid rgba(255,255,255,.08); }
+.sb-mark { display:flex; align-items:center; gap:8px; font-family:'Syne',sans-serif; font-size:16px; font-weight:800; color:#fff; }
+.sb-ico { width:28px; height:28px; background:linear-gradient(135deg,var(--teal),#22c5c5); border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:#fff; }
+.sb-sub { font-size:9px; color:rgba(255,255,255,.35); margin-top:3px; letter-spacing:.07em; text-transform:uppercase; }
+.sb-grp { padding:14px 10px 4px; }
+.sb-lbl { font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.28); padding:0 8px; margin-bottom:4px; }
+.ni { display:flex; align-items:center; gap:9px; padding:9px 12px; border-radius:8px; font-size:13px; color:rgba(255,255,255,.5); cursor:pointer; transition:all .15s; margin-bottom:2px; user-select:none; }
+.ni:hover { background:rgba(255,255,255,.07); color:#fff; }
+.ni.active { background:rgba(26,160,160,.2); color:#5dd8d8; border:1px solid rgba(26,160,160,.28); }
+.ni .ic { font-size:14px; width:16px; text-align:center; }
+.nb { margin-left:auto; background:#c94040; color:#fff; font-size:10px; font-weight:600; padding:1px 6px; border-radius:10px; }
+.nb.a { background:#d97015; }
+.sb-foot { margin-top:auto; padding:14px 16px; border-top:1px solid rgba(255,255,255,.08); display:flex; align-items:center; gap:9px; }
+.ava { width:30px; height:30px; background:linear-gradient(135deg,#2a5298,var(--teal)); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff; flex-shrink:0; }
+.un { font-size:12px; font-weight:500; color:#fff; }
+.ur { font-size:10px; color:rgba(255,255,255,.38); }
+
+/* MAIN */
+.main { flex:1; overflow-y:auto; padding:26px 30px; max-height:100vh; }
+.page { display:none; }
+.page.active { display:block; }
+
+/* TOPBAR */
+.tb { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:20px; }
+.tb h1 { font-family:'Syne',sans-serif; font-size:20px; font-weight:700; color:var(--navy); }
+.tb p { font-size:12px; color:var(--dim); margin-top:3px; }
+.tb-r { display:flex; align-items:center; gap:8px; }
+
+/* BUTTONS */
+.btn { padding:7px 14px; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:12px; font-weight:600; cursor:pointer; border:none; transition:all .15s; }
+.btn-t { background:var(--teal); color:#fff; }
+.btn-t:hover { background:var(--teal2); }
+.btn-o { background:#fff; color:var(--dim); border:1px solid var(--border); }
+.btn-o:hover { color:var(--navy); }
+.bap { background:var(--teal); color:#fff; border:none; padding:6px 13px; border-radius:7px; font-size:11.5px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .15s; }
+.bap:hover { background:var(--teal2); }
+.bmd { background:transparent; color:var(--dim); border:1px solid var(--border); padding:6px 13px; border-radius:7px; font-size:11.5px; cursor:pointer; font-family:'DM Sans',sans-serif; }
+.bmd:hover { color:var(--navy); }
+
+/* TAGS */
+.tag { font-size:10px; font-weight:600; padding:2px 9px; border-radius:20px; display:inline-block; white-space:nowrap; }
+.tt { background:rgba(26,140,140,.1);  color:#0d7878; border:1px solid rgba(26,140,140,.2); }
+.ta { background:rgba(217,112,21,.1);  color:#9e4e07; border:1px solid rgba(217,112,21,.2); }
+.tr { background:rgba(201,64,64,.1);   color:#8b2020; border:1px solid rgba(201,64,64,.18); }
+.tg { background:rgba(31,163,98,.1);   color:#146638; border:1px solid rgba(31,163,98,.18); }
+
+/* CARDS */
+.card { background:var(--card); border:1px solid var(--border); border-radius:13px; padding:18px 20px; box-shadow:0 1px 5px rgba(15,31,61,.07); }
+.ph { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.ph-t { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:var(--navy); }
+.ph-s { font-size:10.5px; color:var(--dim); margin-top:2px; }
+
+/* KPI CARDS — all values hardcoded in HTML, no JS needed */
+.krow { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+.kc { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px 16px 14px; position:relative; box-shadow:0 1px 5px rgba(15,31,61,.07); min-height:100px; display:flex; flex-direction:column; justify-content:flex-start; }
+.kc::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:12px 12px 0 0; }
+.kc.ct::before { background:var(--teal2); }
+.kc.ca::before { background:var(--amber); }
+.kc.cr::before { background:var(--red); }
+.kc.cg::before { background:var(--green); }
+.kl { font-size:9.5px; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; margin-bottom:7px; font-weight:600; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.kv { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; color:var(--navy); line-height:1.1; }
+.kd { font-size:10.5px; margin-top:5px; font-weight:500; line-height:1.4; }
+.up { color:#17924f; }
+.dn { color:#8b2020; }
+.wn { color:#9e4e07; }
+
+/* GRIDS */
+.g2  { display:grid; grid-template-columns:1fr 290px; gap:16px; margin-bottom:16px; }
+.g2b { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+
+/* ALERT BANNER */
+.ban { background:linear-gradient(135deg,rgba(26,140,140,.08),rgba(26,140,140,.03)); border:1px solid rgba(26,140,140,.28); border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:12px; margin-bottom:16px; animation:pulse 3s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{border-color:rgba(26,140,140,.28)} 50%{border-color:rgba(26,140,140,.55)} }
+.ban-ico { font-size:18px; flex-shrink:0; }
+.ban strong { font-size:12.5px; font-weight:600; color:#0d7878; display:block; }
+.ban span   { font-size:11.5px; color:var(--dim); }
+
+/* CHART */
+svg.chart { width:100%; height:135px; display:block; }
+.clabs { display:flex; justify-content:space-between; font-size:9.5px; color:var(--dim); margin-top:5px; }
+
+/* SEGMENT ROWS */
+.seg { background:#f7fafd; border:1px solid var(--border); border-radius:9px; padding:10px 12px; display:flex; align-items:center; gap:10px; cursor:pointer; transition:all .15s; margin-bottom:7px; }
+.seg:hover { background:#eef3fb; border-color:#b4c8de; }
+.sdot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.sn { font-size:12px; font-weight:600; color:var(--navy); }
+.sd { font-size:10.5px; color:var(--dim); margin-top:1px; }
+.sc { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:var(--navy); text-align:right; flex-shrink:0; }
+.sc span { font-size:9px; font-weight:400; color:var(--dim); font-family:'DM Sans',sans-serif; display:block; }
+.pb { height:3px; background:rgba(0,0,0,.08); border-radius:3px; margin-top:4px; overflow:hidden; }
+.pf { height:100%; border-radius:3px; }
+
+/* INTERVENTION ROWS */
+.ii { background:#f7fafd; border:1px solid var(--border); border-radius:9px; padding:13px 15px; margin-bottom:9px; transition:all .15s; }
+.ii:hover { border-color:rgba(26,140,140,.4); background:#eef7f7; }
+.ii.done { opacity:.35; pointer-events:none; }
+.ih { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:8px; gap:8px; }
+.it { font-size:12.5px; font-weight:600; color:var(--navy); }
+.im { font-size:10.5px; color:var(--dim); margin-top:2px; }
+.ia { display:flex; gap:6px; margin-top:10px; }
+.cr { display:flex; align-items:center; gap:7px; margin-top:7px; }
+.cl { font-size:10px; color:var(--dim); width:72px; flex-shrink:0; }
+.ct { flex:1; height:4px; background:rgba(0,0,0,.08); border-radius:3px; overflow:hidden; }
+.cf { height:100%; border-radius:3px; }
+.cp { font-size:10.5px; font-weight:600; width:30px; text-align:right; }
+
+/* NUDGE HERO */
+.nhero { background:linear-gradient(135deg,#0f1f3d,#1a4060); border-radius:14px; padding:22px 26px; margin-bottom:16px; color:#fff; }
+.nhero h2 { font-family:'Syne',sans-serif; font-size:17px; font-weight:700; margin-bottom:6px; }
+.nhero p  { font-size:12px; color:rgba(255,255,255,.65); line-height:1.55; }
+.srow { display:flex; gap:12px; margin-top:12px; flex-wrap:wrap; }
+.sp { background:rgba(255,255,255,.1); border-radius:8px; padding:7px 12px; }
+.sp .n { font-family:'Syne',sans-serif; font-size:17px; font-weight:700; color:#fff; }
+.sp .l { font-size:9.5px; color:rgba(255,255,255,.5); margin-top:1px; }
+
+/* FLOW STEPS */
+.fsteps { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
+.fs { background:var(--card); border:1px solid var(--border); border-radius:11px; padding:16px 17px; box-shadow:0 1px 5px rgba(15,31,61,.07); position:relative; }
+.fsn { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:#fff; margin-bottom:8px; }
+.fs h4 { font-size:12px; font-weight:600; color:var(--navy); margin-bottom:4px; }
+.fs p  { font-size:11px; color:var(--dim); line-height:1.5; }
+.farr { position:absolute; right:-9px; top:50%; transform:translateY(-50%); width:17px; height:17px; background:var(--bg); border:1px solid var(--border); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:8px; color:var(--dim); z-index:1; }
+
+/* PHONE MOCKUP */
+.phone-wrap { display:flex; justify-content:center; }
+.phone { width:210px; background:#fff; border:2px solid #c0cce0; border-radius:26px; box-shadow:0 6px 24px rgba(15,31,61,.14); overflow:hidden; }
+.ph-bar { background:#0f1f3d; padding:7px 12px; display:flex; justify-content:space-between; }
+.ph-bar span { color:#fff; font-size:8px; }
+.ph-notif { background:#fff; margin:8px; border-radius:10px; border:1px solid #e0e8f0; padding:10px; box-shadow:0 2px 6px rgba(0,0,0,.07); }
+.pnh { display:flex; align-items:center; gap:6px; margin-bottom:6px; }
+.pnh .ai { width:20px; height:20px; border-radius:5px; background:linear-gradient(135deg,var(--teal),#22c5c5); display:flex; align-items:center; justify-content:center; font-size:10px; }
+.pnh .an { font-size:9px; font-weight:600; color:#888; }
+.pnh .tm { font-size:8.5px; color:#aaa; margin-left:auto; }
+.pnt { font-size:11px; font-weight:700; color:#1a1a1a; margin-bottom:3px; }
+.pnb { font-size:10px; color:#444; line-height:1.45; }
+.pcta { display:flex; gap:5px; margin-top:7px; }
+.pcta button { flex:1; padding:5px; border-radius:6px; font-size:9.5px; font-weight:700; border:none; font-family:'DM Sans',sans-serif; cursor:pointer; }
+.pcta .pp { background:var(--teal); color:#fff; }
+.pcta .ps { background:#f0f4f8; color:#444; }
+.pbody { padding:8px; }
+.pic { background:linear-gradient(135deg,#fff9f0,#fff3e0); border:1px solid #f0d8b0; border-radius:8px; padding:8px 10px; margin-bottom:6px; }
+.psc { background:linear-gradient(135deg,#f0faf5,#e0f5eb); border:1px solid #b0dfc5; border-radius:8px; padding:8px 10px; margin-bottom:6px; }
+.pcard-lbl { font-size:9px; color:#888; margin-bottom:2px; }
+.pcard-val { font-size:14px; font-weight:700; font-family:'Syne',sans-serif; }
+.ppay { width:100%; padding:8px; background:var(--teal); color:#fff; border:none; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif; margin-bottom:4px; }
+
+/* STAT BOXES */
+.stat-box { border-radius:9px; padding:12px 14px; }
+.stat-box .n { font-family:'Syne',sans-serif; font-size:20px; font-weight:700; line-height:1; }
+.stat-box .l { font-size:10px; color:var(--dim); margin-top:3px; }
+
+/* MODAL */
+.ovl { position:fixed; inset:0; background:rgba(0,0,0,.5); backdrop-filter:blur(5px); display:none; align-items:center; justify-content:center; z-index:1000; }
+.ovl.open { display:flex; }
+.modal { background:#fff; border:1px solid var(--border); border-radius:14px; width:480px; max-width:95vw; padding:22px 24px; animation:mfade .2s ease; }
+@keyframes mfade { from{transform:translateY(14px);opacity:0} to{transform:translateY(0);opacity:1} }
+.mt { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:var(--navy); margin-bottom:3px; }
+.ms { font-size:11.5px; color:var(--dim); margin-bottom:14px; }
+.ms2 { background:#f4f6fb; border:1px solid var(--border); border-radius:8px; padding:10px 13px; margin-bottom:8px; }
+.msl { font-size:9px; text-transform:uppercase; letter-spacing:.07em; color:var(--dim); margin-bottom:4px; font-weight:600; }
+.msv { font-size:12.5px; color:var(--text); line-height:1.5; }
+.mf { display:flex; gap:8px; justify-content:flex-end; margin-top:14px; }
+
+/* TOAST */
+.toast { position:fixed; bottom:22px; right:22px; background:#1fa362; color:#fff; padding:10px 16px; border-radius:8px; font-size:12px; font-weight:600; display:none; z-index:2000; box-shadow:0 4px 12px rgba(0,0,0,.15); animation:tin .2s ease; }
+@keyframes tin { from{transform:translateY(12px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-thumb { background:rgba(0,0,0,.12); border-radius:4px; }
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<nav class="sb">
+  <div class="sb-logo">
+    <div class="sb-mark"><div class="sb-ico">CW</div>Credit-Wise</div>
+    <div class="sb-sub">PM Intelligence Platform</div>
+  </div>
+  <div class="sb-grp">
+    <div class="sb-lbl">Navigation</div>
+    <div class="ni active" onclick="nav('dashboard',this)"><span class="ic">📊</span> Dashboard</div>
+    <div class="ni" onclick="nav('signals',this)"><span class="ic">⚡</span> Decay Signals <span class="nb">12</span></div>
+    <div class="ni" onclick="nav('interventions',this)"><span class="ic">🤖</span> AI Interventions <span class="nb a">4</span></div>
+	<div class="ni" onclick="nav('nudges',this)"><span class="ic">📱</span> Customer Nudges <span class="nb a">3</span></div>
+    <div class="ni" onclick="nav('abtest',this)"><span class="ic">🧪</span> Campaigns</div>
+    <div class="ni" onclick="nav('outcomes',this)"><span class="ic">📈</span> Campaign's Outcomes</div>
+  </div>
+  <div class="sb-foot">
+    <div class="ava">T7</div>
+    <div><div class="un">Team 7</div><div class="ur">Credit Card PM </div></div>
+  </div>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+
+<!-- ══════ PAGE 1: DASHBOARD ══════ -->
+<div class="page active" id="pg-dashboard">
+  <div class="tb">
+    <div>
+      <h1>Good morning, Team 7 👋</h1>
+      <p>Credit Cards · Q1 2026 · Last updated 9:02 AM</p>
+    </div>
+    <div class="tb-r">
+      <button class="btn btn-t" onclick="nav('interventions',document.querySelectorAll('.ni')[2])">Review AI Alerts →</button>
+    </div>
+  </div>
+
+  <div class="ban">
+    <div class="ban-ico">🚨</div>
+    <div>
+      <strong>2,340 customers showing early churn signals this week</strong>
+      <span>Spend dropped &gt;30% · App logins fell · Rewards unredeemed 45+ days · Act before they leave</span>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:6px;flex-shrink:0">
+      <button class="btn btn-t" onclick="nav('interventions',document.querySelectorAll('.ni')[2])">Review 4 Actions →</button>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:11px;color:var(--dim)">
+      <span style="color:#17924f;font-size:13px">✓</span> MAS PDPA compliant
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:11px;color:var(--dim)">
+      <span style="color:#17924f;font-size:13px">✓</span> Frequency caps enforced
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:11px;color:var(--dim)">
+      <span style="color:#17924f;font-size:13px">✓</span> Full audit log active
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:11px;color:var(--dim)">
+      <span style="color:#d97015;font-size:13px">↻</span> ML model updated 6h ago
+    </div>
+  </div>
+
+  <!-- KPIs — all hardcoded, no JS -->
+  <div class="krow" style="grid-template-columns:repeat(5,1fr)">
+    <div class="kc ct">
+      <div class="kl">Active Cardholders</div>
+      <div class="kv">84,320</div>
+      <div class="kd up">▲ 2.1% vs last quarter</div>
+    </div>
+    <div class="kc ca">
+      <div class="kl">At-Risk Customers</div>
+      <div class="kv">2,340</div>
+      <div class="kd wn">▲ 18% this month — act now</div>
+    </div>
+    <div class="kc cr">
+      <div class="kl">Spend MoM</div>
+      <div class="kv">−12%</div>
+      <div class="kd dn">Spend decay accelerating</div>
+    </div>
+    <div class="kc cr">
+      <div class="kl">Revenue at Risk</div>
+      <div class="kv">S$4.7M</div>
+      <div class="kd dn">From at-risk portfolio</div>
+    </div>
+    <div class="kc cg">
+      <div class="kl">Churn Prevented YTD</div>
+      <div class="kv">1,847</div>
+      <div class="kd up">S$2.3M revenue saved</div>
+    </div>
+  </div>
+
+  <!-- Decay chart + Segments -->
+  <div class="g2">
+    <div class="card">
+      <div class="ph">
+        <div><div class="ph-t">Engagement Decay Trend</div><div class="ph-s">ML-scored daily · 6-month view</div></div>
+        <span class="tag tr">⚠ Accelerating</span>
+      </div>
+      <svg class="chart" viewBox="0 0 500 132" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="dg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#c94040" stop-opacity=".22"/>
+            <stop offset="100%" stop-color="#c94040" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1fa362" stop-opacity=".15"/>
+            <stop offset="100%" stop-color="#1fa362" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <line x1="0" y1="33"  x2="500" y2="33"  stroke="rgba(0,0,0,.05)" stroke-width="1"/>
+        <line x1="0" y1="66"  x2="500" y2="66"  stroke="rgba(0,0,0,.05)" stroke-width="1"/>
+        <line x1="0" y1="99"  x2="500" y2="99"  stroke="rgba(0,0,0,.05)" stroke-width="1"/>
+        <polygon points="0,92 83,83 166,77 249,80 332,88 415,97 500,106 500,132 0,132" fill="url(#hg)"/>
+        <polyline points="0,92 83,83 166,77 249,80 332,88 415,97 500,106" fill="none" stroke="#1fa362" stroke-width="1.6" opacity=".55" stroke-dasharray="5,4"/>
+        <polygon points="0,118 83,112 166,105 249,93 332,74 415,51 500,30 500,132 0,132" fill="url(#dg)"/>
+        <polyline points="0,118 83,112 166,105 249,93 332,74 415,51 500,30" fill="none" stroke="#c94040" stroke-width="2"/>
+        <circle cx="415" cy="51" r="4" fill="#c94040"/>
+        <line x1="415" y1="4" x2="415" y2="51" stroke="#c94040" stroke-width="1" stroke-dasharray="3,3" opacity=".5"/>
+        <text x="421" y="12" fill="#8b2020" font-size="9" font-family="DM Sans">Alert triggered</text>
+        <circle cx="10" cy="125" r="3" fill="#c94040"/>
+        <text x="17" y="128" fill="rgba(30,60,100,.45)" font-size="8.5" font-family="DM Sans">At-risk customers</text>
+        <line x1="100" y1="125" x2="111" y2="125" stroke="#1fa362" stroke-width="2" stroke-dasharray="4,3"/>
+        <text x="115" y="128" fill="rgba(30,60,100,.45)" font-size="8.5" font-family="DM Sans">Healthy engagement</text>
+      </svg>
+      <div class="clabs">
+        <span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span><span>Feb</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ph"><div><div class="ph-t">At-Risk Segments</div><div class="ph-s">Ranked by churn probability</div></div></div>
+      <div class="seg" onclick="nav('nudges',document.querySelectorAll('.ni')[3])">
+        <div class="sdot" style="background:#c94040"></div>
+        <div style="flex:1">
+          <div class="sn">Min-Pay Revolvers</div>
+          <div class="sd">Always pays minimum only · Debt growing</div>
+          <div class="pb"><div class="pf" style="width:82%;background:#c94040"></div></div>
+        </div>
+        <div class="sc">847<span>customers</span></div>
+      </div>
+      <div class="seg">
+        <div class="sdot" style="background:#d97015"></div>
+        <div style="flex:1">
+          <div class="sn">Dormant Spenders</div>
+          <div class="sd">Spend −40% · No app login 30+ days</div>
+          <div class="pb"><div class="pf" style="width:65%;background:#d97015"></div></div>
+        </div>
+        <div class="sc">1,102<span>customers</span></div>
+      </div>
+      <div class="seg">
+        <div class="sdot" style="background:#8a6fe8"></div>
+        <div style="flex:1">
+          <div class="sn">Reward Abandoners</div>
+          <div class="sd">Points unredeemed 45+ days</div>
+          <div class="pb"><div class="pf" style="width:45%;background:#8a6fe8"></div></div>
+        </div>
+        <div class="sc">391<span>customers</span></div>
+      </div>
+      <div style="margin-top:11px;padding:10px 12px;background:#fff5f5;border:1px solid rgba(201,64,64,.18);border-radius:8px;font-size:11px;color:#8b2020;line-height:1.5">
+        ⚠ Without action, these customers will churn in the next 30–60 days
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ PAGE 2: DECAY SIGNALS ══════ -->
+<div class="page" id="pg-signals">
+  <div class="tb">
+    <div>
+      <h1>⚡ Decay Signals</h1>
+      <p>How Credit-Wise detects disengagement early — before it becomes churn</p>
+    </div>
+  </div>
+
+  <div class="krow">
+    <div class="kc cr">
+      <div class="kl">Critical Signals</div>
+      <div class="kv">12</div>
+      <div class="kd dn">Require immediate action</div>
+    </div>
+    <div class="kc ca">
+      <div class="kl">At-Risk Portfolio</div>
+      <div class="kv">2.8%</div>
+      <div class="kd wn">Above 2% alert threshold</div>
+    </div>
+    <div class="kc ct">
+      <div class="kl">Avg Decay Score</div>
+      <div class="kv">0.74</div>
+      <div class="kd wn">0 = safe · 1 = critical</div>
+    </div>
+    <div class="kc cg">
+      <div class="kl">Signals Resolved</div>
+      <div class="kv">38</div>
+      <div class="kd up">This quarter</div>
+    </div>
+  </div>
+
+  <div class="g2b">
+    <div class="card">
+      <div class="ph"><div><div class="ph-t">What Credit-Wise monitors</div><div class="ph-s">6 key signals · Detected in real-time</div></div></div>
+      <!-- Hardcoded signals — no JS -->
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)">
+        <div style="width:20px;height:20px;border-radius:50%;background:#c94040;display:flex;align-items:center;justify-content:center;color:#fff;font-size:9.5px;font-weight:700;flex-shrink:0">1</div>
+        <div style="flex:1;font-size:12px;color:var(--text)">Consecutive minimum payments (3+ months)</div>
+        <span class="tag tr">Critical</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)">
+        <div style="width:20px;height:20px;border-radius:50%;background:#d97015;display:flex;align-items:center;justify-content:center;color:#fff;font-size:9.5px;font-weight:700;flex-shrink:0">2</div>
+        <div style="flex:1;font-size:12px;color:var(--text)">App login frequency dropped &gt;50%</div>
+        <span class="tag ta">High</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)">
+        <div style="width:20px;height:20px;border-radius:50%;background:#d97015;display:flex;align-items:center;justify-content:center;color:#fff;font-size:9.5px;font-weight:700;flex-shrink:0">3</div>
+        <div style="flex:1;font-size:12px;color:var(--text)">Rewards unredeemed for 45+ days</div>
+        <span class="tag ta">High</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)">
+        <div style="width:20px;height:20px;border-radius:50%;background:#d97015;display:flex;align-items:center;justify-content:center;color:#fff;font-size:9.5px;font-weight:700;flex-shrink:0">4</div>
+        <div style="flex:1;font-size:12px;color:var(--text)">Spend velocity declined &gt;30%</div>
+        <span class="tag ta">High</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)">
+        <div style="width:20px;height:20px;border-radius:50%;background:#1a8c8c;display:flex;align-items:center;justify-content:center;color:#fff;font-size:9.5px;font-weight:700;flex-shrink:0">5</div>
+        <div style="flex:1;font-size:12px;color:var(--text)">Shifted to basic spending categories</div>
+        <span class="tag tt">Medium</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0">
+        <div style="width:20px;height:20px;border-radius:50%;background:#1a8c8c;display:flex;align-items:center;justify-content:center;color:#fff;font-size:9.5px;font-weight:700;flex-shrink:0">6</div>
+        <div style="flex:1;font-size:12px;color:var(--text)">Multiple balance transfers detected</div>
+        <span class="tag tt">Medium</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ph"><div><div class="ph-t">Customer Risk Distribution</div><div class="ph-s">Portfolio scored daily by ML model</div></div></div>
+      <!-- Hardcoded bar chart -->
+      <svg viewBox="0 0 260 155" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <!-- Bar 1 -->
+        <rect x="16" y="131" width="32" height="16" rx="3" fill="#1fa362" opacity=".85"/>
+        <text x="32" y="126" fill="#1fa362" font-size="7.5" font-family="DM Sans" text-anchor="middle">41.2k</text>
+        <text x="32" y="152" fill="rgba(30,60,100,.45)" font-size="7.5" font-family="DM Sans" text-anchor="middle">0.0–0.2</text>
+        <!-- Bar 2 -->
+        <rect x="62" y="114" width="32" height="33" rx="3" fill="#17924f" opacity=".85"/>
+        <text x="78" y="109" fill="#17924f" font-size="7.5" font-family="DM Sans" text-anchor="middle">18.4k</text>
+        <text x="78" y="152" fill="rgba(30,60,100,.45)" font-size="7.5" font-family="DM Sans" text-anchor="middle">0.2–0.4</text>
+        <!-- Bar 3 -->
+        <rect x="108" y="89" width="32" height="58" rx="3" fill="#d97015" opacity=".85"/>
+        <text x="124" y="84" fill="#d97015" font-size="7.5" font-family="DM Sans" text-anchor="middle">14.6k</text>
+        <text x="124" y="152" fill="rgba(30,60,100,.45)" font-size="7.5" font-family="DM Sans" text-anchor="middle">0.4–0.6</text>
+        <!-- Bar 4 -->
+        <rect x="154" y="52" width="32" height="95" rx="3" fill="#c94040" opacity=".85"/>
+        <text x="170" y="47" fill="#c94040" font-size="7.5" font-family="DM Sans" text-anchor="middle">7.8k</text>
+        <text x="170" y="152" fill="rgba(30,60,100,.45)" font-size="7.5" font-family="DM Sans" text-anchor="middle">0.6–0.8</text>
+        <!-- Bar 5 -->
+        <rect x="200" y="17" width="32" height="130" rx="3" fill="#8b1a1a" opacity=".85"/>
+        <text x="216" y="12" fill="#8b1a1a" font-size="7.5" font-family="DM Sans" text-anchor="middle">2,340</text>
+        <text x="216" y="152" fill="rgba(30,60,100,.45)" font-size="7.5" font-family="DM Sans" text-anchor="middle">0.8–1.0</text>
+        <line x1="12" y1="147" x2="248" y2="147" stroke="rgba(0,0,0,.08)" stroke-width="1"/>
+      </svg>
+      <div style="padding:10px 12px;background:#fff5f5;border:1px solid rgba(201,64,64,.18);border-radius:8px;margin-top:6px">
+        <div style="font-size:11px;color:#8b2020;font-weight:600">⚠ 2,340 customers in critical zone (score 0.8–1.0)</div>
+        <div style="font-size:10.5px;color:var(--dim);margin-top:2px">Credit-Wise surfaces these automatically. No analyst request needed.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historical Drift Trends -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="ph">
+      <div><div class="ph-t">Historical Drift Trends — Cohort Analysis</div><div class="ph-s">Which segments churn fastest and why · Last 4 quarters</div></div>
+      <span class="tag tr">Feature: Historical Drift Trends</span>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start">
+      <div>
+        <div style="font-size:10.5px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Churn rate by card segment — Q2 2025 → Q1 2026</div>
+        <svg viewBox="0 0 420 160" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <!-- Grid -->
+          <line x1="50" y1="10" x2="50" y2="130" stroke="rgba(0,0,0,.07)" stroke-width="1"/>
+          <line x1="50" y1="10"  x2="420" y2="10"  stroke="rgba(0,0,0,.05)" stroke-width="1"/>
+          <line x1="50" y1="50"  x2="420" y2="50"  stroke="rgba(0,0,0,.05)" stroke-width="1"/>
+          <line x1="50" y1="90"  x2="420" y2="90"  stroke="rgba(0,0,0,.05)" stroke-width="1"/>
+          <line x1="50" y1="130" x2="420" y2="130" stroke="rgba(0,0,0,.07)" stroke-width="1"/>
+          <!-- Y labels -->
+          <text x="44" y="13"  fill="rgba(30,60,100,.4)" font-size="7.5" font-family="DM Sans" text-anchor="end">8%</text>
+          <text x="44" y="53"  fill="rgba(30,60,100,.4)" font-size="7.5" font-family="DM Sans" text-anchor="end">6%</text>
+          <text x="44" y="93"  fill="rgba(30,60,100,.4)" font-size="7.5" font-family="DM Sans" text-anchor="end">4%</text>
+          <text x="44" y="133" fill="rgba(30,60,100,.4)" font-size="7.5" font-family="DM Sans" text-anchor="end">2%</text>
+          <!-- Min-Pay Revolvers line (worst) -->
+          <polyline points="80,60 180,52 280,38 380,22" fill="none" stroke="#c94040" stroke-width="2.2"/>
+          <circle cx="80"  cy="60" r="3.5" fill="#c94040"/>
+          <circle cx="180" cy="52" r="3.5" fill="#c94040"/>
+          <circle cx="280" cy="38" r="3.5" fill="#c94040"/>
+          <circle cx="380" cy="22" r="3.5" fill="#c94040"/>
+          <!-- Dormant Spenders line -->
+          <polyline points="80,78 180,72 280,62 380,48" fill="none" stroke="#d97015" stroke-width="2"/>
+          <circle cx="80"  cy="78" r="3" fill="#d97015"/>
+          <circle cx="180" cy="72" r="3" fill="#d97015"/>
+          <circle cx="280" cy="62" r="3" fill="#d97015"/>
+          <circle cx="380" cy="48" r="3" fill="#d97015"/>
+          <!-- Reward Abandoners line -->
+          <polyline points="80,104 180,100 280,96 380,84" fill="none" stroke="#8a6fe8" stroke-width="1.8"/>
+          <circle cx="80"  cy="104" r="3" fill="#8a6fe8"/>
+          <circle cx="180" cy="100" r="3" fill="#8a6fe8"/>
+          <circle cx="280" cy="96"  r="3" fill="#8a6fe8"/>
+          <circle cx="380" cy="84"  r="3" fill="#8a6fe8"/>
+          <!-- Healthy Cardholders line -->
+          <polyline points="80,122 180,122 280,124 380,126" fill="none" stroke="#1fa362" stroke-width="1.6" stroke-dasharray="4,3" opacity=".7"/>
+          <!-- X labels -->
+          <text x="80"  y="148" fill="rgba(30,60,100,.4)" font-size="8" font-family="DM Sans" text-anchor="middle">Q2 2025</text>
+          <text x="180" y="148" fill="rgba(30,60,100,.4)" font-size="8" font-family="DM Sans" text-anchor="middle">Q3 2025</text>
+          <text x="280" y="148" fill="rgba(30,60,100,.4)" font-size="8" font-family="DM Sans" text-anchor="middle">Q4 2025</text>
+          <text x="380" y="148" fill="rgba(30,60,100,.4)" font-size="8" font-family="DM Sans" text-anchor="middle">Q1 2026</text>
+          <!-- Legend -->
+          <circle cx="58" cy="160" r="3" fill="#c94040"/>
+          <text x="65" y="163" fill="rgba(30,60,100,.55)" font-size="7.5" font-family="DM Sans">Min-Pay Revolvers</text>
+          <circle cx="158" cy="160" r="3" fill="#d97015"/>
+          <text x="165" y="163" fill="rgba(30,60,100,.55)" font-size="7.5" font-family="DM Sans">Dormant Spenders</text>
+          <circle cx="258" cy="160" r="3" fill="#8a6fe8"/>
+          <text x="265" y="163" fill="rgba(30,60,100,.55)" font-size="7.5" font-family="DM Sans">Reward Abandoners</text>
+          <line x1="348" y1="160" x2="358" y2="160" stroke="#1fa362" stroke-width="1.6" stroke-dasharray="4,3"/>
+          <text x="362" y="163" fill="rgba(30,60,100,.55)" font-size="7.5" font-family="DM Sans">Healthy</text>
+        </svg>
+      </div>
+      <div>
+        <div style="font-size:10.5px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Top churn drivers by segment</div>
+        <div style="background:#fff5f5;border:1px solid rgba(201,64,64,.15);border-radius:8px;padding:11px;margin-bottom:8px">
+          <div style="font-size:11.5px;font-weight:700;color:#8b2020;margin-bottom:4px">🔴 Min-Pay Revolvers</div>
+          <div style="font-size:10.5px;color:var(--dim);line-height:1.5">Churn accelerating +62% YoY. Primary driver: balance stress + no rewards engagement. Demographic: 25–34, new-to-credit.</div>
+        </div>
+        <div style="background:#fff8f0;border:1px solid rgba(217,112,21,.15);border-radius:8px;padding:11px;margin-bottom:8px">
+          <div style="font-size:11.5px;font-weight:700;color:#9e4e07;margin-bottom:4px">🟠 Dormant Spenders</div>
+          <div style="font-size:10.5px;color:var(--dim);line-height:1.5">Login decay avg 47 days. Likely holding a competitor card. Demographic: 35–44, mid-income.</div>
+        </div>
+        <div style="background:#f5f3ff;border:1px solid rgba(138,111,232,.2);border-radius:8px;padding:11px">
+          <div style="font-size:11.5px;font-weight:700;color:#5b3fb5;margin-bottom:4px">🟣 Reward Abandoners</div>
+          <div style="font-size:10.5px;color:var(--dim);line-height:1.5">Points unredeemed &gt;45 days correlates with 3.2× higher churn. Redemption friction is the key driver.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ PAGE 3: CUSTOMER NUDGES ══════ -->
+<div class="page" id="pg-nudges">
+  <div class="tb">
+    <div>
+      <h1>📱 Customer Nudges</h1>
+      <p>Credit-Wise sends a personalised message to each customer — at the exact right moment</p>
+    </div>
+  </div>
+
+
+
+
+  <div class="g2b" style="align-items:start">
+    <!-- Phone -->
+    <div>
+      <div style="font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:11px">What Wei Ming sees on his phone</div>
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="ph-bar"><span>9:14 AM</span><span>Bank</span></div>
+          <div style="padding:8px 8px 0">
+            <div class="ph-notif">
+              <div class="pnh">
+                <div class="ai">🏦</div>
+                <div class="an"> Credit Card</div>
+                <div class="tm">now</div>
+              </div>
+              <div class="pnt">💡 You are paying more interest than you need to</div>
+              <div class="pnb">Paying S$25 min on S$847 costs <strong style="color:#9e4e07">S$220 in interest</strong> over 12 months. Pay S$200 today → save <strong style="color:#17924f">S$180</strong>.</div>
+              <div class="pcta">
+                <button class="pp" onclick="nudgeTap()">Pay S$200 Now</button>
+                <button class="ps">Remind Later</button>
+              </div>
+            </div>
+          </div>
+          <div class="pbody">
+            <div class="pic">
+              <div class="pcard-lbl">If you pay minimum (S$25/month)</div>
+              <div class="pcard-val" style="color:#9e4e07">S$220 interest</div>
+              <div style="font-size:9px;color:#999;margin-top:1px">Total cost over 12 months at 26% p.a.</div>
+            </div>
+            <div class="psc">
+              <div class="pcard-lbl">If you pay S$200 today</div>
+              <div class="pcard-val" style="color:#17924f">Save S$180</div>
+              <div style="font-size:9px;color:#999;margin-top:1px">Less interest · Balance clears faster</div>
+            </div>
+            <button class="ppay" onclick="nudgeTap()">✓ Pay S$200 — Confirm</button>
+            <div style="text-align:center;font-size:8.5px;color:#ccc">Triggered by Credit-Wise · 3 consecutive min-pay months</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Why it works -->
+    <div>
+        <!-- <div class="card" style="margin-bottom:14px">
+         <div class="ph"><div><div class="ph-t">Why personalised beats generic</div></div></div>
+         <div style="background:#fff5f5;border:1px solid rgba(201,64,64,.15);border-radius:8px;padding:12px;margin-bottom:8px"> -->
+        <!-- <div style="font-size:10.5px;font-weight:600;color:#8b2020;margin-bottom:5px">❌ Old way — Generic campaign</div> 
+          <div style="font-size:11px;color:var(--dim);line-height:1.5">"Dear Customer, please pay your outstanding balance." — Sent to ALL 84,320 cardholders every 1st of month regardless of behaviour.</div>
+        </div>-->
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════ PAGE 4: AI INTERVENTIONS ══════ -->
+<div class="page" id="pg-interventions">
+  <div class="tb">
+    <div>
+      <h1>🤖 AI Interventions</h1>
+     <!--  <p>Team 7 approves — Credit-Wise executes. No analyst queue. No 3-week wait.</p> -->
+    </div>
+    <div class="tb-r">
+      <span class="tag ta" style="font-size:11.5px;padding:5px 12px">4 pending approval</span>
+    </div>
+  </div>
+
+  <div class="ban">
+    <div class="ban-ico">🤖</div>
+    <div>
+      <strong>AI has identified 4 campaigns ready to launch across 2,489 at-risk customers</strong>
+      <span>Each recommendation shows why the AI flagged this group and the predicted outcome · One click to approve</span>
+    </div>
+  </div>
+
+  <div class="g2b" style="align-items:start">
+    <!-- Intervention queue - hardcoded -->
+    <div>
+      <!-- Item 1 -->
+      <div class="ii" id="int1">
+        <div class="ih">
+          <div>
+            <div class="it">💳 Min-Pay Interest Nudge</div>
+            <div class="im">847 customers · 3+ consecutive min payments · SMS + in-app</div>
+          </div>
+          <span class="tag tr">High urgency</span>
+        </div>
+        <div class="cr"><div class="cl">AI confidence</div><div class="ct"><div class="cf" style="width:91%;background:#1fa362"></div></div><div class="cp" style="color:#17924f">91%</div></div>
+        <div class="cr"><div class="cl">Predicted lift</div><div class="ct"><div class="cf" style="width:36%;background:#1a8c8c"></div></div><div class="cp" style="color:#0d7878">+18%</div></div>
+        <div class="ia">
+          <button class="bap" onclick="approveInt('int1')">✓ Approve &amp; Send</button>
+          <button class="bmd" onclick="document.getElementById('shapModal').classList.add('open')">Why AI flagged this</button>
+        </div>
+      </div>
+      <!-- Item 2 -->
+      <div class="ii" id="int2">
+        <div class="ih">
+          <div>
+            <div class="it">🎁 Cashback Reactivation</div>
+            <div class="im">1,102 customers · Spend dropped 40% · Email + push</div>
+          </div>
+          <span class="tag ta">Medium</span>
+        </div>
+        <div class="cr"><div class="cl">AI confidence</div><div class="ct"><div class="cf" style="width:84%;background:#1fa362"></div></div><div class="cp" style="color:#17924f">84%</div></div>
+        <div class="cr"><div class="cl">Predicted lift</div><div class="ct"><div class="cf" style="width:46%;background:#1a8c8c"></div></div><div class="cp" style="color:#0d7878">+23%</div></div>
+        <div class="ia">
+          <button class="bap" onclick="approveInt('int2')">✓ Approve &amp; Send</button>
+          <button class="bmd" onclick="document.getElementById('shapModal').classList.add('open')">Why AI flagged this</button>
+        </div>
+      </div>
+      <!-- Item 3 -->
+      <div class="ii" id="int3">
+        <div class="ih">
+          <div>
+            <div class="it">🏆 Reward Expiry Alert</div>
+            <div class="im">391 customers · Points expire in 7 days · Push notification</div>
+          </div>
+          <span class="tag tt">Scheduled</span>
+        </div>
+        <div class="cr"><div class="cl">AI confidence</div><div class="ct"><div class="cf" style="width:96%;background:#1fa362"></div></div><div class="cp" style="color:#17924f">96%</div></div>
+        <div class="cr"><div class="cl">Predicted lift</div><div class="ct"><div class="cf" style="width:24%;background:#1a8c8c"></div></div><div class="cp" style="color:#0d7878">+12%</div></div>
+        <div class="ia">
+          <button class="bap" onclick="approveInt('int3')">✓ Approve &amp; Send</button>
+          <button class="bmd" onclick="document.getElementById('shapModal').classList.add('open')">Why AI flagged this</button>
+        </div>
+      </div>
+      <!-- Item 4 -->
+      <div class="ii" id="int4">
+        <div class="ih">
+          <div>
+            <div class="it">📞 High-Value RM Outreach</div>
+            <div class="im">149 customers · High CLV · Relationship manager call</div>
+          </div>
+          <span class="tag tr">High urgency</span>
+        </div>
+        <div class="cr"><div class="cl">AI confidence</div><div class="ct"><div class="cf" style="width:78%;background:#1fa362"></div></div><div class="cp" style="color:#17924f">78%</div></div>
+        <div class="cr"><div class="cl">Predicted lift</div><div class="ct"><div class="cf" style="width:70%;background:#1a8c8c"></div></div><div class="cp" style="color:#0d7878">+35%</div></div>
+        <div class="ia">
+          <button class="bap" onclick="approveInt('int4')">✓ Approve &amp; Send</button>
+          <button class="bmd" onclick="document.getElementById('shapModal').classList.add('open')">Why AI flagged this</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Before/After + History -->
+    <div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ PAGE A/B: A/B CAMPAIGN MANAGER ══════ -->
+<div class="page" id="pg-abtest">
+  <div class="tb">
+    <div>
+      <h1>🧪 Campaign Manager</h1>
+      <p>Test competing retention offers against matched risk cohorts — with live lift metrics</p>
+    </div>
+    <div class="tb-r">
+      <button class="btn btn-t" onclick="toast('✓ New A/B experiment created')">+ New Experiment</button>
+    </div>
+  </div>
+
+  <div class="krow">
+    <div class="kc ct">
+      <div class="kl">Active Experiments</div>
+      <div class="kv">3</div>
+      <div class="kd up">Running now</div>
+    </div>
+    <div class="kc cg">
+      <div class="kl">Completed This Quarter</div>
+      <div class="kv">7</div>
+      <div class="kd up">With statistically significant results</div>
+    </div>
+    <div class="kc ca">
+      <div class="kl">Customers in Tests</div>
+      <div class="kv">4,820</div>
+      <div class="kd wn">Matched risk cohorts</div>
+    </div>
+    <div class="kc cg">
+      <div class="kl">Best Lift Recorded</div>
+      <div class="kv">+41%</div>
+      <div class="kd up">Fee waiver vs generic offer</div>
+    </div>
+  </div>
+
+  <!-- Active Experiment 1 -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="ph">
+      <div>
+        <div class="ph-t">Experiment #1 — Dormant Spenders Reactivation</div>
+        <div class="ph-s">1,102 customers · Matched cohorts · Started 18 Mar 2026 · Day 21 of 30</div>
+      </div>
+      <span class="tag ta">Running</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px">
+      <!-- Variant A -->
+      <div style="background:#f5f8ff;border:1px solid rgba(26,140,140,.2);border-radius:9px;padding:13px">
+        <div style="font-size:9.5px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Variant A — Bonus Miles</div>
+        <div style="font-size:12px;color:var(--text);line-height:1.5;margin-bottom:9px;font-style:italic">"Spend S$500 this month → earn 5,000 bonus miles."</div>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-bottom:3px"><span>Open rate</span><span style="font-weight:600;color:var(--navy)">52%</span></div>
+        <div style="height:4px;background:rgba(0,0,0,.08);border-radius:3px;margin-bottom:6px;overflow:hidden"><div style="width:52%;height:100%;background:#1a8c8c;border-radius:3px"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-bottom:3px"><span>Acted</span><span style="font-weight:600;color:var(--navy)">38%</span></div>
+        <div style="height:4px;background:rgba(0,0,0,.08);border-radius:3px;margin-bottom:6px;overflow:hidden"><div style="width:38%;height:100%;background:#1a8c8c;border-radius:3px"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim)"><span>Churn lift</span><span style="font-weight:700;color:#1fa362">+19%</span></div>
+      </div>
+      <!-- Variant B -->
+      <div style="background:#f0faf5;border:2px solid rgba(31,163,98,.35);border-radius:9px;padding:13px;position:relative">
+        <div style="position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#1fa362;color:#fff;font-size:9px;font-weight:700;padding:2px 10px;border-radius:10px">LEADING</div>
+        <div style="font-size:9.5px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Variant B — Fee Waiver</div>
+        <div style="font-size:12px;color:var(--text);line-height:1.5;margin-bottom:9px;font-style:italic">"We've waived your S$192.60 annual fee. Active this month."</div>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-bottom:3px"><span>Open rate</span><span style="font-weight:600;color:var(--navy)">71%</span></div>
+        <div style="height:4px;background:rgba(0,0,0,.08);border-radius:3px;margin-bottom:6px;overflow:hidden"><div style="width:71%;height:100%;background:#1fa362;border-radius:3px"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-bottom:3px"><span>Acted</span><span style="font-weight:600;color:var(--navy)">61%</span></div>
+        <div style="height:4px;background:rgba(0,0,0,.08);border-radius:3px;margin-bottom:6px;overflow:hidden"><div style="width:61%;height:100%;background:#1fa362;border-radius:3px"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim)"><span>Churn lift</span><span style="font-weight:700;color:#1fa362">+41%</span></div>
+      </div>
+      <!-- Control -->
+      <div style="background:#f7fafd;border:1px solid var(--border);border-radius:9px;padding:13px;opacity:.8">
+        <div style="font-size:9.5px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Control — No Intervention</div>
+        <div style="font-size:12px;color:var(--dim);line-height:1.5;margin-bottom:9px;font-style:italic">No message sent. Baseline churn measurement.</div>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-bottom:3px"><span>Open rate</span><span style="font-weight:600;color:var(--navy)">—</span></div>
+        <div style="height:4px;background:rgba(0,0,0,.08);border-radius:3px;margin-bottom:6px"></div>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-bottom:3px"><span>Acted</span><span style="font-weight:600;color:var(--navy)">—</span></div>
+        <div style="height:4px;background:rgba(0,0,0,.08);border-radius:3px;margin-bottom:6px"></div>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim)"><span>Churn lift</span><span style="font-weight:700;color:var(--dim)">baseline</span></div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#f0fdf7,#e6f9ef);border:1px solid rgba(31,163,98,.2);border-radius:8px;padding:10px 14px">
+      <div style="font-size:11.5px;color:#146638;font-weight:600">📊 Statistical confidence: <strong>94%</strong> · Variant B is the winner · 9 days remaining</div>
+      <button class="bap" onclick="toast('✓ Variant B promoted to all Dormant Spenders')">Promote Winner →</button>
+    </div>
+  </div>
+
+  <!-- Active Experiment 2 -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="ph">
+      <div>
+        <div class="ph-t">Experiment #2 — Min-Pay Revolvers · Outreach Channel Test</div>
+        <div class="ph-s">847 customers · Started 25 Mar 2026 · Day 14 of 30</div>
+      </div>
+      <span class="tag ta">Running</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div style="background:#f5f8ff;border:1px solid rgba(26,140,140,.2);border-radius:9px;padding:13px">
+        <div style="font-size:9.5px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Variant A — SMS Only</div>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-bottom:4px"><span>Open rate</span><span style="font-weight:600;color:var(--navy)">44%</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim)"><span>Acted</span><span style="font-weight:600;color:var(--navy)">29%</span></div>
+      </div>
+      <div style="background:#f5f8ff;border:2px solid rgba(26,140,140,.3);border-radius:9px;padding:13px;position:relative">
+        <div style="position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#1a8c8c;color:#fff;font-size:9px;font-weight:700;padding:2px 10px;border-radius:10px">LEADING</div>
+        <div style="font-size:9.5px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Variant B — SMS + In-App Push</div>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-bottom:4px"><span>Open rate</span><span style="font-weight:600;color:var(--navy)">68%</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim)"><span>Acted</span><span style="font-weight:600;color:var(--navy)">52%</span></div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--dim);padding:8px 12px;background:#f7fafd;border-radius:8px">⏳ Confidence: 71% · Too early to call · 16 days remaining before statistical significance reached</div>
+  </div>
+
+  <!-- Past experiments table -->
+  <div class="card">
+    <div class="ph"><div><div class="ph-t">Completed Experiments — Q1 2026</div><div class="ph-s">7 tests · All promoted to production</div></div></div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;font-size:10px;font-weight:600;color:var(--dim);text-transform:uppercase;padding:6px 0;border-bottom:1px solid var(--border);letter-spacing:.03em">
+      <div>Experiment</div><div>Segment</div><div>Winner</div><div>Lift</div><div>Status</div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;padding:8px 0;border-bottom:1px solid var(--border);align-items:center">
+      <div style="font-size:11.5px;font-weight:500;color:var(--navy)">Personal outreach vs email</div>
+      <div style="font-size:11px;color:var(--dim)">High-CLV</div>
+      <div style="font-size:11px;color:var(--dim)">RM Call</div>
+      <div style="font-size:12px;font-weight:700;color:#1fa362">+35%</div>
+      <span class="tag tg">Promoted</span>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;padding:8px 0;border-bottom:1px solid var(--border);align-items:center">
+      <div style="font-size:11.5px;font-weight:500;color:var(--navy)">Reward expiry: 7-day vs 3-day alert</div>
+      <div style="font-size:11px;color:var(--dim)">Reward Abnd.</div>
+      <div style="font-size:11px;color:var(--dim)">3-day alert</div>
+      <div style="font-size:12px;font-weight:700;color:#1fa362">+23%</div>
+      <span class="tag tg">Promoted</span>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;padding:8px 0;align-items:center">
+      <div style="font-size:11.5px;font-weight:500;color:var(--navy)">Cashback offer: flat vs tiered</div>
+      <div style="font-size:11px;color:var(--dim)">Dormant</div>
+      <div style="font-size:11px;color:var(--dim)">Tiered</div>
+      <div style="font-size:12px;font-weight:700;color:#1fa362">+18%</div>
+      <span class="tag tg">Promoted</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ PAGE 5: OUTCOMES ══════ -->
+<div class="page" id="pg-outcomes">
+  <div class="tb">
+    <div>
+      <h1>📈Campaign's Outcomes</h1>
+     
+    </div>
+  </div>
+
+  <div class="krow">
+    <div class="kc cg">
+      <div class="kl">Churn Prevented</div>
+      <div class="kv">1,847</div>
+      <div class="kd up">Customers retained YTD</div>
+    </div>
+    <div class="kc ct">
+      <div class="kl">Revenue Saved</div>
+      <div class="kv">S$2.3M</div>
+      <div class="kd up">From retained cardholders</div>
+    </div>
+    <div class="kc cg">
+      <div class="kl">Revolve Balance ↓</div>
+      <div class="kv">S$1.2M</div>
+      <div class="kd up">Debt stress reduced</div>
+    </div>
+    <div class="kc ct">
+      <div class="kl">Analyst Requests</div>
+      <div class="kv">0</div>
+      <div class="kd up">Was 40+ last quarter</div>
+    </div>
+  </div>
+
+  <div class="g2b">
+    <div class="card">
+      <div class="ph"><div><div class="ph-t">Churn Rate — Before vs After Credit-Wise</div></div></div>
+      <svg viewBox="0 0 300 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="og" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1fa362" stop-opacity=".18"/>
+            <stop offset="100%" stop-color="#1fa362" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#c94040" stop-opacity=".18"/>
+            <stop offset="100%" stop-color="#c94040" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <line x1="0" y1="120" x2="300" y2="120" stroke="rgba(0,0,0,.08)" stroke-width="1"/>
+        <polygon points="0,55 50,50 100,45 150,65 200,75 250,70 300,60 300,120 0,120" fill="url(#rg)" opacity=".6"/>
+        <polyline points="0,55 50,50 100,45 150,65 200,75 250,70 300,60" fill="none" stroke="#c94040" stroke-width="1.7" stroke-dasharray="5,4"/>
+        <polygon points="150,65 200,55 250,40 300,24 300,120 150,120" fill="url(#og)"/>
+        <polyline points="150,65 200,55 250,40 300,24" fill="none" stroke="#1fa362" stroke-width="2.1"/>
+        <circle cx="150" cy="65" r="4.5" fill="#1a8c8c"/>
+        <line x1="150" y1="15" x2="150" y2="65" stroke="#1a8c8c" stroke-width="1" stroke-dasharray="3,3" opacity=".5"/>
+     
+        <text x="5"   y="134" fill="rgba(30,60,100,.4)" font-size="8" font-family="DM Sans">Q3 2025</text>
+        <text x="97"  y="134" fill="rgba(30,60,100,.4)" font-size="8" font-family="DM Sans">Q4 2025</text>
+        <text x="185" y="134" fill="rgba(30,60,100,.4)" font-size="8" font-family="DM Sans">Q1 2026</text>
+        <text x="272" y="134" fill="rgba(30,60,100,.4)" font-size="8" font-family="DM Sans">Now</text>
+        <circle cx="8" cy="8" r="3" fill="#c94040"/>
+        <text x="15" y="12" fill="rgba(30,60,100,.45)" font-size="8" font-family="DM Sans">Without Credit-Wise</text>
+        <line x1="115" y1="8" x2="126" y2="8" stroke="#1fa362" stroke-width="2"/>
+        <text x="130" y="12" fill="rgba(30,60,100,.45)" font-size="8" font-family="DM Sans">With Credit-Wise</text>
+      </svg>
+    </div>
+
+    <div class="card">
+      <div class="ph"><div><div class="ph-t">Nudge Campaign Results</div></div></div>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;font-size:10px;font-weight:600;color:var(--dim);text-transform:uppercase;padding:5px 0;border-bottom:1px solid var(--border);letter-spacing:.03em">
+        <div>Campaign</div><div>Open</div><div>Acted</div><div>Churn ↓</div>
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;padding:8px 0;border-bottom:1px solid var(--border);align-items:center">
+        <div style="font-size:11.5px;font-weight:500;color:var(--navy)">Min-Pay Nudge</div>
+        <div style="font-size:11.5px;color:var(--dim)">68%</div>
+        <div style="font-size:11.5px;color:var(--dim)">72%</div>
+        <div style="font-size:12px;font-weight:700;color:#17924f">−18%</div>
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;padding:8px 0;border-bottom:1px solid var(--border);align-items:center">
+        <div style="font-size:11.5px;font-weight:500;color:var(--navy)">Cashback Reactivation</div>
+        <div style="font-size:11.5px;color:var(--dim)">54%</div>
+        <div style="font-size:11.5px;color:var(--dim)">61%</div>
+        <div style="font-size:12px;font-weight:700;color:#17924f">−23%</div>
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;padding:8px 0;border-bottom:1px solid var(--border);align-items:center">
+        <div style="font-size:11.5px;font-weight:500;color:var(--navy)">Reward Expiry Alert</div>
+        <div style="font-size:11.5px;color:var(--dim)">81%</div>
+        <div style="font-size:11.5px;color:var(--dim)">78%</div>
+        <div style="font-size:12px;font-weight:700;color:#17924f">−12%</div>
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;padding:8px 0;align-items:center">
+        <div style="font-size:11.5px;font-weight:500;color:var(--navy)">Onboarding Nudge</div>
+        <div style="font-size:11.5px;color:var(--dim)">45%</div>
+        <div style="font-size:11.5px;color:var(--dim)">52%</div>
+        <div style="font-size:12px;font-weight:700;color:#17924f">−9%</div>
+      </div>
+      <div style="margin-top:13px;padding:12px;background:linear-gradient(135deg,#f0fdf7,#e6f9ef);border:1px solid rgba(31,163,98,.2);border-radius:9px">
+        <div style="font-size:11.5px;font-weight:600;color:#146638;margin-bottom:3px">The key takeaway</div>
+        <div style="font-size:11px;color:var(--dim);line-height:1.5">Personalised nudges sent at the right moment get <strong>5× higher open rates</strong> and <strong>4× more action</strong> than generic campaigns.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- MODAL: Why AI flagged this -->
+<div class="ovl" id="shapModal">
+  <div class="modal">
+    <div class="mt">🤖 Why Credit-Wise flagged this segment</div>
+    <div class="ms">Min-Pay Interest Nudge · 847 customers · AI explanation</div>
+    <div class="ms2">
+      <div class="msl">What the AI detected</div>
+      <div class="msv">847 customers have made 3 or more consecutive minimum payments. Their outstanding balance is growing and decay score exceeds 0.80 — the critical threshold.</div>
+    </div>
+    <div class="ms2">
+      <div class="msl">Key signals (SHAP weights)</div>
+      <div class="msv">Min-payment streak (0.41) · Spend drop &gt;40% (0.28) · Rewards not redeemed (0.19) · No app login 21+ days (0.12)</div>
+    </div>
+    <div class="ms2">
+      <div class="msl">Nudge message preview</div>
+      <div class="msv" style="color:#0d7878;font-style:italic">"[Name], paying S$25 min on S$847 costs S$220 interest over 12 months. Pay S$200 → save S$180. Tap to pay now."</div>
+    </div>
+    <div class="ms2">
+      <div class="msl">MAS Compliance</div>
+      <div class="msv" style="color:#17924f">✓ PDPA consent verified · ✓ Frequency cap OK · ✓ Audit log will record this action</div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-o" onclick="document.getElementById('shapModal').classList.remove('open')">Close</button>
+      <button class="btn btn-t" onclick="modalApprove()">✓ Approve &amp; Launch</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function nav(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('pg-' + id);
+  if (pg) pg.classList.add('active');
+  if (el) el.classList.add('active');
+  document.querySelector('.main').scrollTop = 0;
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3200);
+}
+
+function approveInt(id) {
+  document.getElementById(id).classList.add('done');
+  toast('✓ Campaign approved — sending to customers now');
+}
+
+function nudgeTap() {
+  toast('✓ Wei Ming paid S$200 — S$180 interest saved!');
+}
+
+function modalApprove() {
+  document.getElementById('shapModal').classList.remove('open');
+  document.getElementById('int1').classList.add('done');
+  toast('✓ Intervention launched to 847 customers');
+}
+</script>
+</body>
+</html>
